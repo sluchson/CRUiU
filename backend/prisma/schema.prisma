@@ -1,0 +1,62 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model Department {
+  id        Int        @id @default(autoincrement())
+  name      String     @unique
+  location  String
+  employees Employee[]
+}
+
+model Employee {
+  id           Int                @id @default(autoincrement())
+  firstName    String
+  lastName     String
+  email        String             @unique
+  departmentId Int
+  department   Department         @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  devices      Device[]
+  assignments  DeviceAssignment[]
+}
+
+model Device {
+  id           Int                @id @default(autoincrement())
+  serialNumber String             @unique
+  type         String
+  price        Float
+  purchaseDate DateTime
+  employeeId   Int?
+  employee     Employee?          @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  assignments  DeviceAssignment[]
+  createdAt    DateTime           @default(now())
+  deletedAt    DateTime?
+
+  @@index([deletedAt])
+}
+
+model DeviceAssignment {
+  id         Int       @id @default(autoincrement())
+  deviceId   Int
+  device     Device    @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  employeeId Int
+  employee   Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  assignedAt DateTime  @default(now())
+  returnedAt DateTime?
+
+  @@index([deviceId])
+}
