@@ -1,11 +1,17 @@
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
+import { z } from 'zod';
+import { HttpErrorFilter } from './common/http-error';
+
+// Komunikaty walidacji Zod po polsku.
+z.config(z.locales.pl());
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   app.enableCors();
+  app.useGlobalFilters(new HttpErrorFilter());
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('CRUiU API')
